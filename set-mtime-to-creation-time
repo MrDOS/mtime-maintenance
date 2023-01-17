@@ -1,0 +1,17 @@
+#! /bin/sh
+
+for episode in "$@"
+do
+    creation_time=$(ffprobe -hide_banner "$episode" 2>&1 \
+        | grep creation_time \
+	| head -n 1 \
+        | sed -e 's/.*: //')
+
+    if [ -z "$creation_time" ]
+    then
+        continue
+    fi
+
+    echo touch -d "$creation_time" "$episode"
+    touch -d "$creation_time" "$episode"
+done
