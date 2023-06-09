@@ -1,0 +1,40 @@
+#! /bin/sh
+
+bottom="$(realpath ~)"
+
+if [ $# -ge 1 ]
+then
+    if [ "$1" = "-h" ] || [ "$1" = "--help" ]
+    then
+        echo "usage: $0 [bottom]"
+        exit
+    fi
+
+    bottom="$(realpath "$1")"
+fi
+
+if ! [ -d "$bottom" ]
+then
+    echo "$0: bottom $bottom is not a directory!" 1>&2
+    exit 1
+fi
+
+while true
+do
+    set-cwd-mtime
+
+    if [ "$(pwd)" = "$bottom" ]
+    then
+        break
+    elif [ "$(expr length $(pwd | tr -dc /))" -lt "$(expr length $(echo "$bottom" | tr -dc /))" ]
+    then
+        echo "$0: navigated past the bottom! Wrong tree? Stopping." 1>&2
+        break
+    elif [ "$(pwd)" = "/" ]
+    then
+        echo "$0: hit root! Stopping." 1>&2
+        break
+    fi
+
+    cd ..
+done

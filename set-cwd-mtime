@@ -1,0 +1,2 @@
+#! /bin/sh
+touch -hr "$(ls -1At | head -n 1)" .
